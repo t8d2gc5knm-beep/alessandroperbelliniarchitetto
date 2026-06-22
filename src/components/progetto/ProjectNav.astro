@@ -1,0 +1,48 @@
+---
+import Icon from "@components/ui/Icon.astro";
+
+interface NavItem {
+  slug: string;
+  title: string;
+}
+interface Props {
+  prev?: NavItem;
+  next?: NavItem;
+}
+const { prev, next } = Astro.props;
+---
+
+<nav
+  class="container-edit grid grid-cols-1 gap-px border-t border-mist bg-mist sm:grid-cols-2"
+  aria-label="Navigazione tra progetti"
+>
+  <a
+    href={prev ? `/progetti/${prev.slug}` : "/progetti"}
+    class="group flex items-center gap-4 bg-white py-10 transition-colors hover:bg-paper"
+  >
+    <Icon name="arrow-left" size={22} class="text-steel transition-transform group-hover:-translate-x-1 group-hover:text-ferrari" />
+    <span>
+      <span class="block text-3xs font-bold uppercase tracking-[0.2em] text-steel">
+        {prev ? "Precedente" : "Tutti i progetti"}
+      </span>
+      <span class="mt-1 block text-lg font-semibold text-black group-hover:text-ferrari">
+        {prev ? prev.title : "Archivio progetti"}
+      </span>
+    </span>
+  </a>
+
+  <a
+    href={next ? `/progetti/${next.slug}` : "/progetti"}
+    class="group flex items-center justify-end gap-4 bg-white py-10 text-right transition-colors hover:bg-paper"
+  >
+    <span>
+      <span class="block text-3xs font-bold uppercase tracking-[0.2em] text-steel">
+        {next ? "Successivo" : "Tutti i progetti"}
+      </span>
+      <span class="mt-1 block text-lg font-semibold text-black group-hover:text-ferrari">
+        {next ? next.title : "Archivio progetti"}
+      </span>
+    </span>
+    <Icon name="arrow-right" size={22} class="text-steel transition-transform group-hover:translate-x-1 group-hover:text-ferrari" />
+  </a>
+</nav>

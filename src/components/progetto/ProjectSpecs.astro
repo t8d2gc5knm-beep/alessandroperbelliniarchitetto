@@ -1,0 +1,60 @@
+---
+/* ★ Signature element — Spec Table tecnica.
+   Render solo dei campi presenti (gestione metadati incoerenti, §5.4). */
+interface Props {
+  ubicazione?: string;
+  committente?: string;
+  superficie?: string;
+  progetto?: string;
+  realizzazione?: string;
+  tipologia?: string;
+  classeEnergetica?: string;
+}
+const { classeEnergetica, ...rest } = Astro.props;
+
+const rows: { label: string; value?: string }[] = [
+  { label: "Ubicazione", value: rest.ubicazione },
+  { label: "Committente", value: rest.committente },
+  { label: "Superficie", value: rest.superficie },
+  { label: "Progetto", value: rest.progetto },
+  { label: "Realizzazione", value: rest.realizzazione },
+  { label: "Tipologia", value: rest.tipologia },
+].filter((r) => Boolean(r.value));
+---
+
+<aside class="bg-paper p-8 border-t-2 border-black">
+  <div class="mb-8 flex items-start justify-between gap-4">
+    <span class="text-3xs font-bold uppercase tracking-[0.3em] text-steel">
+      Scheda Tecnica
+    </span>
+    {
+      classeEnergetica && (
+        <span class="bg-ferrari px-3 py-1 text-2xs font-bold uppercase tracking-widest text-white">
+          {classeEnergetica}
+        </span>
+      )
+    }
+  </div>
+
+  {
+    rows.length > 0 ? (
+      <dl class="text-sm tnum">
+        {rows.map((r, i) => (
+          <div
+            class:list={[
+              "flex items-baseline justify-between gap-4 py-3",
+              i < rows.length - 1 && "border-b border-mist",
+            ]}
+          >
+            <dt class="text-3xs font-bold uppercase tracking-wide text-steel">
+              {r.label}
+            </dt>
+            <dd class="text-right font-medium text-black">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    ) : (
+      <p class="text-sm text-steel">Scheda tecnica in aggiornamento.</p>
+    )
+  }
+</aside>

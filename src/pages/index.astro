@@ -1,0 +1,42 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import HeroTypographic from "@components/home/HeroTypographic.astro";
+import ManifestoBlock from "@components/home/ManifestoBlock.astro";
+import StatsBlock from "@components/home/StatsBlock.astro";
+import SelectedWork from "@components/home/SelectedWork.astro";
+import ServicesGrid from "@components/home/ServicesGrid.astro";
+import CredentialsStrip from "@components/home/CredentialsStrip.astro";
+import ConsumptionComparison from "@components/home/ConsumptionComparison.astro";
+import CTAFinal from "@components/home/CTAFinal.astro";
+import { organizationJsonLd } from "@lib/seo";
+
+const all = await getCollection("progetti");
+const featured = all
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 6)
+  .map((p) => ({
+    slug: p.id,
+    title: p.data.title,
+    cover: p.data.cover,
+    categoria: p.data.categoria,
+    ubicazione: p.data.ubicazione,
+    year: p.data.year,
+  }));
+---
+
+<BaseLayout
+  title="Home"
+  description="Studio di architettura Passivhaus a Verona dal 1995. Edifici a basso consumo energetico, classe A4, NZEB e riqualificazione 110%. 42 progetti realizzati."
+  schema={organizationJsonLd()}
+>
+  <HeroTypographic />
+  <ManifestoBlock />
+  <StatsBlock />
+  <SelectedWork projects={featured} total={all.length} />
+  <ServicesGrid />
+  <CredentialsStrip />
+  <ConsumptionComparison />
+  <CTAFinal />
+</BaseLayout>

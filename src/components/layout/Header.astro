@@ -1,0 +1,151 @@
+---
+import Icon from "@components/ui/Icon.astro";
+import Logo from "@components/layout/Logo.astro";
+
+const navItems = [
+  { label: "Studio", href: "/studio" },
+  { label: "Progetti", href: "/progetti" },
+  { label: "Efficienza energetica", href: "/efficienza-energetica" },
+  { label: "Media", href: "/media" },
+];
+
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? path === "/" : path.startsWith(href);
+---
+
+<header
+  id="site-header"
+  data-at-top="true"
+  class="fixed inset-x-0 top-0 z-50 transition-all duration-300"
+>
+  <div
+    class="header-bar border-b border-transparent transition-all duration-300"
+  >
+    <div
+      class="container-edit flex items-center justify-between h-20"
+    >
+      <!-- Logo wordmark -->
+      <a
+        href="/"
+        class="group inline-flex items-center transition-opacity duration-300 hover:opacity-70"
+        aria-label="Alessandro Perbellini Architetto — home"
+      >
+        <Logo class="h-7 w-auto sm:h-9" />
+      </a>
+
+      <!-- Nav desktop -->
+      <nav class="hidden lg:flex items-center gap-8" aria-label="Navigazione principale">
+        {
+          navItems.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                "font-display text-sm font-medium transition-colors duration-200 pb-1 border-b-2",
+                isActive(item.href)
+                  ? "text-black border-ferrari"
+                  : "text-steel border-transparent hover:text-black",
+              ]}
+              aria-current={isActive(item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="/contatti" class="hidden sm:inline-flex btn-secondary !py-2.5 !px-5">
+          Contattaci
+        </a>
+        <!-- Hamburger mobile -->
+        <button
+          id="menu-toggle"
+          class="lg:hidden grid place-items-center w-11 h-11 text-black"
+          aria-label="Apri menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <Icon name="menu" size={26} />
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Overlay menu mobile full-screen -->
+<div
+  id="mobile-menu"
+  class="fixed inset-0 z-[60] bg-black text-white translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden"
+  aria-hidden="true"
+>
+  <div class="flex items-center justify-between h-20 container-edit">
+    <span class="font-display text-sm uppercase tracking-[0.2em] text-fog">Menu</span>
+    <button
+      id="menu-close"
+      class="grid place-items-center w-11 h-11 text-white"
+      aria-label="Chiudi menu"
+    >
+      <Icon name="x" size={28} />
+    </button>
+  </div>
+  <nav class="container-edit mt-12 flex flex-col gap-2" aria-label="Navigazione mobile">
+    {
+      [{ label: "Home", href: "/" }, ...navItems, { label: "Contatti", href: "/contatti" }].map(
+        (item, i) => (
+          <a
+            href={item.href}
+            class="group flex items-center justify-between border-b border-white/10 py-5 text-4xl font-bold tracking-tight transition-colors hover:text-ferrari"
+          >
+            <span>{item.label}</span>
+            <span class="text-2xs font-bold text-white/30 tnum">0{i + 1}</span>
+          </a>
+        )
+      )
+    }
+  </nav>
+</div>
+
+<script>
+  const header = document.getElementById("site-header");
+  const toggle = document.getElementById("menu-toggle");
+  const closeBtn = document.getElementById("menu-close");
+  const menu = document.getElementById("mobile-menu");
+
+  // Header: trasparente sopra l'hero, solido da scroll > 100px
+  const onScroll = () => {
+    if (!header) return;
+    header.dataset.atTop = window.scrollY < 100 ? "true" : "false";
+  };
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const openMenu = () => {
+    menu?.classList.remove("translate-x-full");
+    menu?.setAttribute("aria-hidden", "false");
+    toggle?.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+  };
+  const closeMenu = () => {
+    menu?.classList.add("translate-x-full");
+    menu?.setAttribute("aria-hidden", "true");
+    toggle?.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  };
+
+  toggle?.addEventListener("click", openMenu);
+  closeBtn?.addEventListener("click", closeMenu);
+  menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMenu));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenu();
+  });
+</script>
+
+<style>
+  /* Header solido da scroll (data-at-top="false") */
+  #site-header[data-at-top="false"] .header-bar {
+    background: color-mix(in srgb, #ffffff 95%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom-color: var(--color-mist);
+  }
+</style>

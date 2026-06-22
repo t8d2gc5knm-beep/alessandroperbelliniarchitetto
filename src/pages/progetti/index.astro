@@ -1,0 +1,122 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+import ProjectCard from "@components/progetti/ProjectCard.astro";
+
+const CAT_LABEL: Record<string, string> = {
+  residenziale: "Residenziale",
+  direzionale: "Direzionale",
+  commerciale: "Commerciale",
+  pubblico: "Pubblico",
+  urbanistico: "Urbanistico",
+};
+
+const all = (await getCollection("progetti")).sort(
+  (a, b) => (b.data.year ?? 0) - (a.data.year ?? 0)
+);
+
+// conteggi per categoria
+const counts = all.reduce<Record<string, number>>((acc, p) => {
+  acc[p.data.categoria] = (acc[p.data.categoria] ?? 0) + 1;
+  return acc;
+}, {});
+
+const filters = [
+  { key: "tutti", label: "Tutti", n: all.length },
+  ...Object.keys(CAT_LABEL)
+    .filter((k) => counts[k])
+    .map((k) => ({ key: k, label: CAT_LABEL[k], n: counts[k] })),
+];
+---
+
+<BaseLayout
+  title="Progetti"
+  description="42 progetti di architettura a basso consumo energetico: residenziale di pregio, direzionale, opere pubbliche e riqualificazioni a Verona e sul Lago di Garda."
+>
+  <PageHeader
+    eyebrow="Portfolio"
+    title="Progetti"
+    lead="Oltre vent'anni di edifici a basso consumo energetico tra Verona, il Lago di Garda e la Valpolicella. Filtra per categoria."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Progetti" }]}
+  />
+
+  <div class="container-edit pb-section-lg">
+    <!-- Filtro categoria (client-side, aggiorna ?cat=) -->
+    <div
+      id="cat-filter"
+      class="mb-16 flex flex-wrap gap-x-8 gap-y-3 border-b border-mist pb-6"
+      role="tablist"
+      aria-label="Filtra per categoria"
+    >
+      {
+        filters.map((f) => (
+          <button
+            class="cat-btn group inline-flex items-baseline gap-1.5 font-display text-sm font-medium text-steel transition-colors hover:text-black aria-[current=true]:text-black"
+            data-cat={f.key}
+            role="tab"
+          >
+            <span class="border-b-2 border-transparent pb-1 group-aria-[current=true]:border-ferrari">
+              {f.label}
+            </span>
+            <span class="text-2xs font-bold text-fog tnum">{f.n}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Grid progetti -->
+    <div id="proj-grid" class="grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        all.map((p) => (
+          <div class="proj-item" data-cat={p.data.categoria}>
+            <ProjectCard
+              href={`/progetti/${p.id}`}
+              title={p.data.title}
+              cover={p.data.cover}
+              categoria={CAT_LABEL[p.data.categoria] ?? p.data.categoria}
+              ubicazione={p.data.ubicazione}
+              year={p.data.year ?? 0}
+            />
+          </div>
+        ))
+      }
+    </div>
+
+    <p id="no-results" class="hidden py-section text-center text-lg text-steel">
+      Nessun progetto in questa categoria.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const btns = [...document.querySelectorAll<HTMLButtonElement>(".cat-btn")];
+  const items = [...document.querySelectorAll<HTMLElement>(".proj-item")];
+  const noRes = document.getElementById("no-results");
+
+  function apply(cat: string) {
+    let visible = 0;
+    items.forEach((el) => {
+      const show = cat === "tutti" || el.dataset.cat === cat;
+      el.hidden = !show;
+      if (show) visible++;
+    });
+    btns.forEach((b) =>
+      b.setAttribute("aria-current", String(b.dataset.cat === cat))
+    );
+    noRes?.classList.toggle("hidden", visible > 0);
+
+    const url = new URL(window.location.href);
+    if (cat === "tutti") url.searchParams.delete("cat");
+    else url.searchParams.set("cat", cat);
+    history.replaceState(null, "", url);
+  }
+
+  btns.forEach((b) =>
+    b.addEventListener("click", () => apply(b.dataset.cat ?? "tutti"))
+  );
+
+  // stato iniziale da ?cat=
+  const initial = new URL(window.location.href).searchParams.get("cat");
+  apply(initial && btns.some((b) => b.dataset.cat === initial) ? initial : "tutti");
+</script>

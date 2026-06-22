@@ -1,0 +1,21 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+---
+
+<BaseLayout title="Privacy Policy" noindex>
+  <PageHeader
+    title="Privacy Policy"
+    crumbs={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]}
+  />
+  <section class="container-narrow pb-section-lg">
+    <div class="space-y-5 text-lg leading-[1.7] text-graphite">
+      <p>
+        Questa pagina ospiterà la Privacy Policy generata con Iubenda, conforme al GDPR.
+      </p>
+      <p class="text-steel">
+        Documento da generare e incorporare prima del go-live (vedi README).
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,79 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+import Eyebrow from "@components/ui/Eyebrow.astro";
+
+// Rassegna stampa + conferenze. Dati migrati dal sito attuale (vedi audit).
+const articoli = [
+  {
+    titolo: "Lettera al Direttore",
+    testata: "L'Arena",
+    data: "23 gennaio 2021",
+    estratto:
+      "Intervento sul tema della riqualificazione energetica e del Superbonus 110% nel contesto edilizio veronese.",
+    tag: "Rassegna stampa",
+  },
+  {
+    titolo: "Il benessere abitativo negli edifici NZEB",
+    testata: "Seminario · Arch. Alessandro Perbellini",
+    data: "13 dicembre 2019",
+    estratto:
+      "Relazione sul comfort abitativo e sulle prestazioni degli edifici a energia quasi zero (NZEB).",
+    tag: "Conferenza",
+  },
+];
+---
+
+<BaseLayout
+  title="Media"
+  description="Rassegna stampa, pubblicazioni e conferenze dello studio Alessandro Perbellini Architetto."
+>
+  <PageHeader
+    eyebrow="Rassegna stampa"
+    title="Media"
+    lead="Articoli, pubblicazioni e interventi pubblici dello studio sul tema dell'architettura a basso consumo."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Media" }]}
+  />
+
+  <section class="container-edit pb-section-lg">
+    <ul class="border-t border-mist">
+      {
+        articoli.map((a) => (
+          <li class="group cursor-pointer border-b border-mist">
+            <div class="grid gap-6 py-10 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 md:grid-cols-[200px_1fr] md:gap-12">
+              <div
+                class="aspect-[4/3] grid place-items-center overflow-hidden bg-surface transition-colors duration-300 group-hover:bg-ghost md:aspect-square"
+                aria-label="Anteprima — da produrre"
+              >
+                <span class="text-3xs font-bold uppercase tracking-[0.2em] text-fog transition-colors duration-300 group-hover:text-ferrari">
+                  {a.tag}
+                </span>
+              </div>
+              <div>
+                <p class="text-2xs font-bold uppercase tracking-[0.2em] text-steel">
+                  {a.testata} · {a.data}
+                </p>
+                <h2 class="mt-3 text-2xl font-semibold tracking-tight text-black transition-colors duration-300 group-hover:text-ferrari">
+                  {a.titolo}
+                </h2>
+                <p class="mt-3 max-w-[58ch] text-base text-graphite">{a.estratto}</p>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-16 border-t-2 border-black pt-8">
+      <Eyebrow dot>Richieste stampa</Eyebrow>
+      <p class="mt-4 max-w-narrow text-lg text-graphite">
+        Per interviste, materiali o richieste di pubblicazione,
+        <a
+          href="/contatti"
+          class="border-b-2 border-black font-medium text-black transition-colors hover:border-ferrari hover:text-ferrari"
+          >contattateci</a
+        >.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

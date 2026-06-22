@@ -1,0 +1,66 @@
+---
+import Eyebrow from "@components/ui/Eyebrow.astro";
+import ProjectCard from "@components/progetti/ProjectCard.astro";
+import Icon from "@components/ui/Icon.astro";
+
+interface ProjectItem {
+  slug: string;
+  title: string;
+  cover: string;
+  categoria: string;
+  ubicazione?: string;
+  year: number;
+}
+interface Props {
+  projects: ProjectItem[];
+  total: number;
+}
+const { projects, total } = Astro.props;
+
+const CAT_LABEL: Record<string, string> = {
+  residenziale: "Residenziale",
+  direzionale: "Direzionale",
+  commerciale: "Commerciale",
+  pubblico: "Pubblico",
+  urbanistico: "Urbanistico",
+};
+---
+
+<section class="container-edit py-section">
+  <!-- Intestazione sezione -->
+  <div class="flex items-end justify-between border-b border-black pb-6" data-reveal>
+    <Eyebrow accent>Selected Work</Eyebrow>
+    <span class="text-xs uppercase tracking-[0.2em] text-steel tnum">Vol. 01 — 2026</span>
+  </div>
+
+  <!-- Grid asimmetrico zig-zag -->
+  <div class="mt-16 grid gap-x-16 gap-y-24 md:grid-cols-2 md:gap-y-32">
+    {
+      projects.map((p, i) => (
+        <ProjectCard
+          href={`/progetti/${p.slug}`}
+          title={p.title}
+          cover={p.cover}
+          categoria={CAT_LABEL[p.categoria] ?? p.categoria}
+          ubicazione={p.ubicazione}
+          year={p.year}
+          offset={i % 2 === 1}
+        />
+      ))
+    }
+  </div>
+
+  <div class="mt-24 flex justify-center" data-reveal>
+    <a
+      href="/progetti"
+      class="group inline-flex items-center gap-3 text-2xl font-semibold text-black transition-colors hover:text-ferrari"
+    >
+      Vedi tutti i {total} progetti
+      <Icon
+        name="arrow-right"
+        size={28}
+        class="transition-transform group-hover:translate-x-1"
+      />
+    </a>
+  </div>
+</section>

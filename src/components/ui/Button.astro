@@ -1,0 +1,34 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  href?: string;
+  variant?: "primary" | "secondary" | "ghost";
+  icon?: "arrow-up-right" | "arrow-right" | "mail";
+  class?: string;
+  type?: "button" | "submit";
+}
+const {
+  href,
+  variant = "primary",
+  icon,
+  class: cls = "",
+  type = "button",
+} = Astro.props;
+
+const variantClass = {
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  ghost: "btn-ghost",
+}[variant];
+
+const Tag = href ? "a" : "button";
+---
+
+<Tag
+  class={`${variantClass} ${cls}`}
+  {...href ? { href } : { type }}
+>
+  <slot />
+  {icon && <Icon name={icon} size={18} class="transition-transform" />}
+</Tag>

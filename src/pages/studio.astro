@@ -1,0 +1,200 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+import Eyebrow from "@components/ui/Eyebrow.astro";
+import Button from "@components/ui/Button.astro";
+
+const credenziali = [
+  { name: "Passivhaus Institut", sub: "Progettista certificato" },
+  { name: "CasaClima", sub: "Esperto" },
+  { name: "CasaClima Junior", sub: "Formazione" },
+  { name: "Protocollo Itaca", sub: "Esperto certificatore" },
+  { name: "IUAV Venezia", sub: "Laurea in Architettura" },
+  { name: "Esperto del Giudice", sub: "Consulente tecnico" },
+];
+
+// Team reale (estratto dal sito legacy)
+const team = [
+  { name: "Marta Pasqualini", role: "Geometra", initials: "MP" },
+  { name: "Loris Mirandola", role: "Architetto", initials: "LM" },
+  { name: "Nicolò Griso", role: "Geometra", initials: "NG" },
+  { name: "Michele Giavara", role: "Architetto", initials: "MG" },
+];
+
+const quotes = [
+  {
+    text: "L'architettura è il gioco sapiente, rigoroso e magnifico dei volumi assemblati nella luce.",
+    author: "Le Corbusier",
+  },
+  {
+    text: "Il vero lusso è la capacità di possedere soltanto l'essenziale.",
+    author: "Richard Meier",
+  },
+];
+---
+
+<BaseLayout
+  title="Studio"
+  description="Alessandro Perbellini (Verona, 1967), architetto laureato allo IUAV specializzato in edifici Passivhaus e CasaClima a Verona. Lo studio, il percorso e il team."
+>
+  <PageHeader
+    eyebrow="01 — Lo Studio"
+    title="Architettura che si misura in comfort e consumi."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Studio" }]}
+  />
+
+  <!-- Bio -->
+  <section class="container-edit pb-section">
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-20">
+      <!-- Ritratto: foto da scattare → placeholder editoriale -->
+      <figure class="relative aspect-[3/4] overflow-hidden bg-black">
+        <div class="grid h-full place-items-center">
+          <span class="font-display text-[8rem] font-black leading-none text-white/10">AP</span>
+        </div>
+        <figcaption
+          class="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-black/0 px-5 py-4 text-3xs font-bold uppercase tracking-[0.2em] text-white/60"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-ferrari"></span>
+          Ritratto fotografico in arrivo
+        </figcaption>
+      </figure>
+
+      <div class="max-w-[58ch]">
+        <Eyebrow dot>Chi è</Eyebrow>
+        <div class="mt-6 space-y-5 text-lg leading-[1.7] text-graphite">
+          <p>
+            <strong class="text-black">Alessandro Perbellini</strong> (Verona, 1967) è
+            laureato in Architettura allo IUAV di Venezia. Ha maturato esperienza nella
+            progettazione architettonica residenziale, direzionale e commerciale,
+            sviluppando una cifra capace di coniugare le aspettative del committente con
+            le esigenze del progetto.
+          </p>
+          <p>
+            Affronta ogni incarico incentivandone la contemporaneità nel rapporto con il
+            contesto, nella convinzione che la trasformazione del territorio debba essere
+            insieme emozionale e realistica.
+          </p>
+          <p>
+            Sul fronte degli edifici a basso consumo energetico ha conseguito gli
+            attestati di <strong class="text-black">esperto Protocollo Itaca</strong>,
+            <strong class="text-black">esperto CasaClima</strong> e
+            <strong class="text-black">progettista certificato Passivhaus</strong>.
+          </p>
+        </div>
+        <div class="mt-8">
+          <Button href="/progetti" variant="ghost">Vedi i progetti dello studio</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lo Studio -->
+  <section class="bg-paper py-section">
+    <div class="container-edit grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <div>
+        <Eyebrow dot>Lo Studio</Eyebrow>
+        <h2 class="mt-6 text-2xl font-medium tracking-tight text-black md:text-3xl">
+          Esperienza, passione, curiosità e ricerca.
+        </h2>
+      </div>
+      <div class="max-w-[58ch] space-y-5 text-lg leading-[1.7] text-graphite">
+        <p>
+          Lo Studio Perbellini concentra la propria attività nella progettazione e
+          realizzazione di edifici a basso consumo energetico. Una maggiore efficienza
+          energetica è il modo più rapido, economico ed efficace per ottenere il massimo
+          comfort interno e il massimo risparmio nel riscaldare e raffrescare una casa.
+        </p>
+        <p>
+          Il progetto nasce da un'intuizione che viene tradotta e trasformata
+          nell'edificio costruito: la ricerca continua di nuovi materiali e di nuove
+          tecnologie costruttive è alla base di ogni lavoro, per centrare le aspettative
+          del committente.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Credenziali -->
+  <section class="container-edit py-section">
+    <Eyebrow>Certificazioni & competenze</Eyebrow>
+    <ul class="mt-10 grid grid-cols-1 gap-px bg-mist sm:grid-cols-2 lg:grid-cols-3">
+      {
+        credenziali.map((c) => (
+          <li class="group bg-white p-8 transition-colors duration-300 hover:bg-paper">
+            <p class="font-display text-xl font-bold text-black transition-colors duration-300 group-hover:text-ferrari">
+              {c.name}
+            </p>
+            <p class="mt-1 text-2xs font-bold uppercase tracking-[0.2em] text-steel">
+              {c.sub}
+            </p>
+            <span class="mt-4 block h-0.5 w-0 bg-ferrari transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-10" />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Citazioni -->
+  <section class="container-edit pb-section">
+    <div class="grid gap-12 md:grid-cols-2">
+      {
+        quotes.map((q) => (
+          <figure class="border-t-2 border-black pt-8">
+            <blockquote class="text-2xl font-medium italic leading-snug text-black">
+              «{q.text}»
+            </blockquote>
+            <figcaption class="mt-6 text-3xs font-bold uppercase tracking-[0.3em] text-steel">
+              {q.author}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="bg-paper py-section">
+    <div class="container-edit">
+      <Eyebrow dot>I collaboratori</Eyebrow>
+      <p class="mt-6 max-w-narrow text-lg text-graphite">
+        Un gruppo affiatato di architetti e geometri che segue ogni progetto dalla prima
+        idea al cantiere.
+      </p>
+      <div class="mt-12 grid grid-cols-2 gap-px bg-mist lg:grid-cols-4">
+        {
+          team.map((m) => (
+            <article class="group bg-paper p-6">
+              <div class="relative aspect-square overflow-hidden bg-black">
+                <div class="grid h-full place-items-center">
+                  <span class="font-display text-5xl font-black text-white/15 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:text-ferrari/70">
+                    {m.initials}
+                  </span>
+                </div>
+              </div>
+              <p class="mt-5 text-lg font-bold text-black transition-colors duration-300 group-hover:text-ferrari">
+                {m.name}
+              </p>
+              <p class="text-2xs font-bold uppercase tracking-[0.15em] text-steel">
+                {m.role}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="mt-8 flex items-center gap-2 text-3xs font-bold uppercase tracking-[0.2em] text-steel">
+        <span class="h-1.5 w-1.5 rounded-full bg-ferrari"></span>
+        Ritratti del team in arrivo
+      </p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="container-edit py-section-lg">
+    <div class="flex flex-col items-start gap-6 border-t-2 border-black pt-12 md:flex-row md:items-center md:justify-between">
+      <h2 class="text-3xl font-semibold tracking-tight text-black">
+        Parliamo del tuo progetto.
+      </h2>
+      <Button href="/contatti" variant="primary" icon="arrow-right">Contattaci</Button>
+    </div>
+  </section>
+</BaseLayout>

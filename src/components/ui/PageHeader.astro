@@ -1,0 +1,40 @@
+---
+import Eyebrow from "@components/ui/Eyebrow.astro";
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  /** breadcrumb: [{label, href?}] — l'ultimo senza href è la pagina corrente */
+  crumbs?: { label: string; href?: string }[];
+}
+const { eyebrow, title, lead, crumbs = [] } = Astro.props;
+---
+
+<header class="container-edit pt-40 pb-section">
+  {
+    crumbs.length > 0 && (
+      <nav aria-label="Breadcrumb" class="mb-8">
+        <ol class="flex flex-wrap items-center gap-2 text-2xs font-bold uppercase tracking-[0.2em] text-steel">
+          {crumbs.map((c, i) => (
+            <li class="flex items-center gap-2">
+              {c.href ? (
+                <a href={c.href} class="transition-colors hover:text-ferrari">
+                  {c.label}
+                </a>
+              ) : (
+                <span class="text-black">{c.label}</span>
+              )}
+              {i < crumbs.length - 1 && <span class="text-fog">/</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+
+  {eyebrow && <Eyebrow accent>{eyebrow}</Eyebrow>}
+  <h1 class="mt-6 text-4xl font-medium tracking-tight text-black">{title}</h1>
+  {lead && <p class="mt-6 max-w-narrow text-lg text-graphite">{lead}</p>}
+  <slot />
+</header>

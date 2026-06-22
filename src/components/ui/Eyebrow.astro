@@ -1,0 +1,12 @@
+---
+interface Props {
+  dot?: boolean;
+  accent?: boolean; // testo in Rosso Ferrari (es. SELECTED WORK)
+  class?: string;
+}
+const { dot = false, accent = false, class: cls = "" } = Astro.props;
+---
+
+<span class={`eyebrow ${dot ? "eyebrow-dot" : ""} ${accent ? "!text-ferrari" : ""} ${cls}`}>
+  <slot />
+</span>

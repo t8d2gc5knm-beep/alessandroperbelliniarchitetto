@@ -1,0 +1,41 @@
+---
+title: "Nuova Agorà"
+categoria: direzionale
+year: 2020
+excerpt: "Complesso commerciale-direzionale di 6.000 mq edificabili a San Giovanni Lupatoto, progettato a basso consumo energetico in classe A."
+cover: "/images/progetti/nuova-agora/hero.webp"
+gallery:
+  - "/images/progetti/nuova-agora/01.webp"
+  - "/images/progetti/nuova-agora/02.webp"
+  - "/images/progetti/nuova-agora/03.webp"
+  - "/images/progetti/nuova-agora/04.webp"
+  - "/images/progetti/nuova-agora/05.webp"
+  - "/images/progetti/nuova-agora/06.webp"
+  - "/images/progetti/nuova-agora/07.webp"
+  - "/images/progetti/nuova-agora/08.webp"
+  - "/images/progetti/nuova-agora/09.webp"
+  - "/images/progetti/nuova-agora/10.webp"
+  - "/images/progetti/nuova-agora/11.webp"
+  - "/images/progetti/nuova-agora/12.webp"
+  - "/images/progetti/nuova-agora/13.webp"
+  - "/images/progetti/nuova-agora/14.webp"
+  - "/images/progetti/nuova-agora/15.webp"
+  - "/images/progetti/nuova-agora/16.webp"
+  - "/images/progetti/nuova-agora/17.webp"
+  - "/images/progetti/nuova-agora/18.webp"
+  - "/images/progetti/nuova-agora/19.webp"
+  - "/images/progetti/nuova-agora/20.webp"
+  - "/images/progetti/nuova-agora/21.webp"
+  - "/images/progetti/nuova-agora/22.webp"
+  - "/images/progetti/nuova-agora/23.webp"
+legacyHero: "https://alessandroperbellini.it/wp-content/uploads/2020/04/16-e1588148902688-960x500.jpg"
+ubicazione: "Via Garofoli, San Giovanni Lupatoto (VR)"
+committente: "DIR.COM S.r.l."
+superficie: "6000 mq"
+progetto: "2017–2019"
+realizzazione: "2019–2020"
+tipologia: "Muratura e C.A."
+classeEnergetica: "A"
+---
+
+Complesso commerciale-direzionale di 6.000 mq edificabili a San Giovanni Lupatoto, progettato a basso consumo energetico in classe A.

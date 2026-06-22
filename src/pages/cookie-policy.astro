@@ -1,0 +1,22 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+---
+
+<BaseLayout title="Cookie Policy" noindex>
+  <PageHeader
+    title="Cookie Policy"
+    crumbs={[{ label: "Home", href: "/" }, { label: "Cookie Policy" }]}
+  />
+  <section class="container-narrow pb-section-lg">
+    <div class="space-y-5 text-lg leading-[1.7] text-graphite">
+      <p>
+        Questa pagina ospiterà la Cookie Policy generata con Iubenda. Il sito usa
+        analytics privacy-friendly (Plausible) che non richiede banner di consenso.
+      </p>
+      <p class="text-steel">
+        Documento da generare e incorporare prima del go-live (vedi README).
+      </p>
+    </div>
+  </section>
+</BaseLayout>

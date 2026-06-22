@@ -1,0 +1,66 @@
+---
+import Eyebrow from "@components/ui/Eyebrow.astro";
+
+const services = [
+  {
+    n: "01",
+    line1: "Residenziale",
+    line2: "di pregio.",
+    desc: "Ville e residenze su misura, Passivhaus e classe A4, comfort termico costante e prestigio architettonico.",
+    segment: "Privati",
+  },
+  {
+    n: "02",
+    line1: "Direzionale",
+    line2: "& commerciale.",
+    desc: "Sedi, uffici e spazi commerciali NZEB per imprese che cercano efficienza, immagine e bassi costi di gestione.",
+    segment: "Imprese & developer",
+  },
+  {
+    n: "03",
+    line1: "Riqualificazione",
+    line2: "energetica 110%.",
+    desc: "Ristrutturazioni profonde, salti di classe e opere pubbliche con incentivi e detrazioni fiscali.",
+    segment: "PA & bandi",
+  },
+];
+---
+
+<section class="bg-paper py-section">
+  <div class="container-edit">
+    <div class="mb-16" data-reveal>
+      <Eyebrow dot>Cosa facciamo</Eyebrow>
+      <h2 class="mt-6 text-2xl font-medium tracking-tight text-black md:text-3xl">
+        Tre ambiti, un solo standard: l'efficienza.
+      </h2>
+    </div>
+
+    <div class="grid gap-px bg-mist md:grid-cols-3">
+      {
+        services.map((s) => (
+          <article
+            class="group flex min-h-[520px] flex-col justify-between bg-paper p-10 transition-colors duration-300 hover:bg-white lg:p-12"
+            data-reveal
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-3xs font-bold uppercase tracking-[0.3em] text-steel tnum transition-colors duration-300 group-hover:text-ferrari">
+                {s.n}
+              </span>
+              <span class="text-3xs font-bold uppercase tracking-[0.2em] text-steel">
+                {s.segment}
+              </span>
+            </div>
+            <h3
+              class="text-[clamp(2.25rem,3.4vw,3.5rem)] font-semibold tracking-tight leading-[0.95] text-black [hyphens:auto] break-words"
+            >
+              {s.line1}
+              <span class="block text-fog transition-colors duration-300 group-hover:text-steel">{s.line2}</span>
+              <span class="mt-5 block h-0.5 w-0 bg-ferrari transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-16"></span>
+            </h3>
+            <p class="max-w-[40ch] text-base text-graphite">{s.desc}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

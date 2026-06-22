@@ -1,0 +1,218 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+import Icon from "@components/ui/Icon.astro";
+import { SITE } from "@lib/seo";
+
+const tipologie = [
+  "Nuova costruzione",
+  "Ristrutturazione",
+  "Riqualificazione 110%",
+  "Opera pubblica",
+  "Altro",
+];
+const mapsQuery = encodeURIComponent(
+  `${SITE.address.street}, ${SITE.address.postalCode} ${SITE.address.city} ${SITE.address.province}`
+);
+---
+
+<BaseLayout
+  title="Contatti"
+  description="Contatta lo studio Alessandro Perbellini Architetto a San Giovanni Lupatoto (VR). Sopralluogo e prima valutazione senza impegno."
+>
+  <PageHeader
+    eyebrow="Parliamone"
+    title="Contatti"
+    lead="Raccontaci il tuo progetto: ti ricontattiamo per un primo confronto, senza impegno."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Contatti" }]}
+  />
+
+  <section class="container-edit pb-section-lg">
+    <div class="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-24">
+      <!-- Form -->
+      <form id="contact-form" class="space-y-8" novalidate>
+        <!-- Honeypot anti-spam -->
+        <div class="absolute -left-[9999px]" aria-hidden="true">
+          <label>Non compilare<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <div class="grid gap-8 sm:grid-cols-2">
+          <div class="field">
+            <label for="nome">Nome e cognome *</label>
+            <input type="text" id="nome" name="nome" required />
+          </div>
+          <div class="field">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="telefono">Telefono</label>
+          <input type="tel" id="telefono" name="telefono" />
+        </div>
+
+        <fieldset>
+          <legend class="text-3xs font-bold uppercase tracking-[0.2em] text-steel">
+            Tipologia di richiesta
+          </legend>
+          <div class="mt-4 flex flex-wrap gap-3">
+            {
+              tipologie.map((t, i) => (
+                <label class="radio-chip">
+                  <input type="radio" name="tipologia" value={t} checked={i === 0} />
+                  <span>{t}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="messaggio">Messaggio *</label>
+          <textarea id="messaggio" name="messaggio" rows="5" required></textarea>
+        </div>
+
+        <label class="flex items-start gap-3 text-sm text-graphite">
+          <input type="checkbox" name="privacy" required class="mt-1 accent-[color:var(--color-ferrari)]" />
+          <span>
+            Ho letto e accetto la
+            <a href="/privacy-policy" class="border-b border-black hover:text-ferrari hover:border-ferrari">Privacy Policy</a>. *
+          </span>
+        </label>
+
+        <p id="form-error" class="hidden text-sm font-medium text-ferrari"></p>
+
+        <button type="submit" class="btn-primary">
+          Invia richiesta
+          <Icon name="arrow-right" size={18} />
+        </button>
+      </form>
+
+      <!-- Info -->
+      <aside class="space-y-10">
+        <div>
+          <h2 class="text-3xs font-bold uppercase tracking-[0.3em] text-steel">Studio</h2>
+          <address class="mt-4 not-italic text-lg leading-relaxed text-black">
+            {SITE.address.street}<br />
+            {SITE.address.postalCode} {SITE.address.city} ({SITE.address.province})
+          </address>
+        </div>
+
+        <div class="space-y-3">
+          <a href={`tel:${SITE.phone}`} class="flex items-center gap-3 text-lg text-black transition-colors hover:text-ferrari">
+            <Icon name="phone" size={20} class="text-steel" />
+            {SITE.phoneDisplay}
+          </a>
+          <a
+            href={`mailto:${SITE.email}?subject=Richiesta%20informazioni%20dal%20sito`}
+            class="flex items-center gap-3 text-lg text-black transition-colors hover:text-ferrari"
+          >
+            <Icon name="mail" size={20} class="text-steel" />
+            {SITE.email}
+          </a>
+        </div>
+
+        <!-- Mappa (placeholder — integrazione Leaflet in arrivo) -->
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group block aspect-[4/3] overflow-hidden border border-mist bg-surface"
+        >
+          <div class="grid h-full place-items-center gap-2 text-center transition-colors group-hover:bg-ghost">
+            <Icon name="map-pin" size={28} class="text-ferrari" />
+            <span class="text-2xs font-bold uppercase tracking-[0.2em] text-steel">
+              Apri la mappa
+            </span>
+          </div>
+        </a>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ email: SITE.email }}>
+  const form = document.getElementById("contact-form");
+  const err = document.getElementById("form-error");
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    // honeypot
+    if (data.get("website")) return;
+
+    if (!form.checkValidity()) {
+      err.textContent = "Compila i campi obbligatori e accetta la privacy policy.";
+      err.classList.remove("hidden");
+      form.reportValidity();
+      return;
+    }
+    err.classList.add("hidden");
+
+    // Interim: apre il client di posta. (Backend Resend + Astro Actions in arrivo.)
+    const subject = `Richiesta dal sito — ${data.get("tipologia")}`;
+    const body =
+      `Nome: ${data.get("nome")}\n` +
+      `Email: ${data.get("email")}\n` +
+      `Telefono: ${data.get("telefono") || "—"}\n` +
+      `Tipologia: ${data.get("tipologia")}\n\n` +
+      `${data.get("messaggio")}`;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .field label,
+  fieldset legend {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-3xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--color-steel);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    border: 0;
+    border-bottom: 2px solid var(--color-mist);
+    background: transparent;
+    padding: 0.75rem 0;
+    font-size: var(--text-base);
+    color: var(--color-black);
+    transition: border-color 0.2s;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--color-ferrari);
+  }
+  .radio-chip {
+    cursor: pointer;
+  }
+  .radio-chip input {
+    position: absolute;
+    opacity: 0;
+  }
+  .radio-chip span {
+    display: inline-block;
+    border: 1px solid var(--color-mist);
+    padding: 0.5rem 1rem;
+    font-size: var(--text-sm);
+    color: var(--color-steel);
+    transition: all 0.2s;
+  }
+  .radio-chip input:checked + span {
+    border-color: var(--color-black);
+    background: var(--color-black);
+    color: #fff;
+  }
+  .radio-chip input:focus-visible + span {
+    outline: 2px solid var(--color-ferrari);
+    outline-offset: 2px;
+  }
+</style>

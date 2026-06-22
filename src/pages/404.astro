@@ -1,0 +1,22 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Button from "@components/ui/Button.astro";
+import Eyebrow from "@components/ui/Eyebrow.astro";
+---
+
+<BaseLayout title="Pagina non trovata" noindex>
+  <section class="container-edit flex min-h-[70vh] flex-col justify-center py-section">
+    <Eyebrow accent>Errore 404</Eyebrow>
+    <h1 class="mt-6 text-4xl font-bold tracking-tight text-black">
+      Pagina non trovata.
+    </h1>
+    <p class="mt-4 max-w-[48ch] text-lg text-graphite">
+      La pagina che cerchi non esiste o è stata spostata. Torna alla home o
+      esplora i progetti dello studio.
+    </p>
+    <div class="mt-10 flex flex-wrap gap-4">
+      <Button href="/" variant="primary" icon="arrow-right">Torna alla home</Button>
+      <Button href="/progetti" variant="ghost">Vedi i progetti</Button>
+    </div>
+  </section>
+</BaseLayout>

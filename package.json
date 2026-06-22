@@ -1,0 +1,25 @@
+{
+  "name": "perbellini-rebuild",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rebuild alessandroperbellini.it — studio di architettura Passivhaus, Verona. BD Media.",
+  "scripts": {
+    "dev": "astro dev --port 3025",
+    "start": "astro dev --port 3025",
+    "build": "astro build",
+    "preview": "astro preview --port 3025",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.0",
+    "astro": "^5.8.0",
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.0",
+    "sharp": "^0.34.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

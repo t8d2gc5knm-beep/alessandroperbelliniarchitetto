@@ -1,0 +1,67 @@
+---
+const stats = [
+  { value: 25, suffix: "+", label: "Anni di attività" },
+  { value: 42, suffix: "", label: "Progetti realizzati" },
+  { value: 100, suffix: "%", label: "Edifici ad alta efficienza" },
+];
+---
+
+<section class="border-y border-mist bg-white">
+  <div
+    class="container-edit grid grid-cols-1 divide-y divide-mist sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+    data-reveal
+  >
+    {
+      stats.map((s) => (
+        <div class="flex flex-col items-start gap-2 py-12 sm:items-center sm:py-16">
+          <span
+            class="text-5xl font-bold tracking-tight text-black tnum"
+            data-count={s.value}
+            data-suffix={s.suffix}
+          >
+            0{s.suffix}
+          </span>
+          <span class="text-2xs font-bold uppercase tracking-[0.2em] text-steel">
+            {s.label}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nums = document.querySelectorAll<HTMLElement>("[data-count]");
+
+  const run = (el: HTMLElement) => {
+    const target = Number(el.dataset.count ?? "0");
+    const suffix = el.dataset.suffix ?? "";
+    if (reduce) {
+      el.textContent = `${target}${suffix}`;
+      return;
+    }
+    const duration = 1400;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3); // ease-out-cubic
+      el.textContent = `${Math.round(eased * target)}${suffix}`;
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          run(e.target as HTMLElement);
+          io.unobserve(e.target);
+        }
+      });
+    },
+    { threshold: 0.6 }
+  );
+  nums.forEach((n) => io.observe(n));
+</script>

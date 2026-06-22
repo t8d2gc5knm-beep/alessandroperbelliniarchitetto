@@ -1,0 +1,105 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+import Eyebrow from "@components/ui/Eyebrow.astro";
+import Button from "@components/ui/Button.astro";
+import ConsumptionComparison from "@components/home/ConsumptionComparison.astro";
+
+const sezioni = [
+  {
+    eyebrow: "Costruire sostenibile",
+    title: "Perché conviene costruire a basso consumo",
+    body: [
+      "Costruire o ristrutturare secondo gli standard ad alta efficienza significa ridurre drasticamente i consumi di riscaldamento e raffrescamento, abbattere le emissioni e aumentare il valore dell'immobile nel tempo.",
+      "Una progettazione attenta all'involucro — isolamento continuo, eliminazione dei ponti termici, serramenti performanti — accelera il ritorno dell'investimento e garantisce un comfort interno costante, senza spifferi né muffe.",
+    ],
+  },
+  {
+    eyebrow: "Casa passiva",
+    title: "Cos'è una casa a basso consumo",
+    body: [
+      "In una casa passiva il fabbisogno energetico per il riscaldamento è inferiore a 15 kWh per metro quadro all'anno: un valore che si ottiene combinando un involucro ad altissima prestazione con la ventilazione meccanica controllata e il recupero di calore.",
+      "Il risultato è un edificio che mantiene una temperatura piacevole tutto l'anno con un apporto energetico minimo, indipendentemente dal clima esterno.",
+    ],
+  },
+  {
+    eyebrow: "Riqualificazione 110%",
+    title: "Riqualificare l'esistente",
+    body: [
+      "La maggior parte del patrimonio edilizio italiano è stata costruita prima delle normative sull'efficienza energetica. La riqualificazione energetica permette di portare un edificio datato a una classe superiore, con salti anche di più classi.",
+      "Lo studio segue l'intero iter — diagnosi, progetto, pratiche e direzione lavori — sfruttando gli incentivi e le detrazioni disponibili.",
+    ],
+  },
+  {
+    eyebrow: "Comfort estivo",
+    title: "Il raffrescamento estivo",
+    body: [
+      "L'efficienza non riguarda solo l'inverno. Una buona progettazione gestisce gli apporti solari estivi con schermature, masse termiche e ventilazione, evitando il surriscaldamento e riducendo — o eliminando — il bisogno di climatizzazione attiva.",
+    ],
+  },
+];
+
+const certs = ["Passivhaus", "CasaClima", "CasaClima Junior", "Protocollo Itaca", "Esperto del Giudice"];
+---
+
+<BaseLayout
+  title="Efficienza energetica"
+  description="Come funziona una casa passiva, differenze tra CasaClima e Passivhaus, riqualificazione energetica e comfort estivo. La competenza tecnica dello studio Perbellini."
+>
+  <PageHeader
+    eyebrow="Efficienza energetica"
+    title="Meno consumi, più comfort. Sempre."
+    lead="Cosa significa progettare un edificio a basso consumo, perché conviene e come si traduce in bolletta e benessere quotidiano."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Efficienza energetica" }]}
+  />
+
+  <!-- Comparazione consumi (blocco signature di questa pagina) -->
+  <ConsumptionComparison />
+
+  <!-- Sezioni long-form -->
+  <div class="container-edit py-section">
+    <div class="mx-auto max-w-narrow space-y-section">
+      {
+        sezioni.map((s) => (
+          <section data-reveal>
+            <Eyebrow dot>{s.eyebrow}</Eyebrow>
+            <h2 class="mt-5 text-2xl font-medium tracking-tight text-black md:text-3xl">
+              {s.title}
+            </h2>
+            <div class="mt-6 space-y-5 text-lg leading-[1.7] text-graphite">
+              {s.body.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Strip certificazioni -->
+  <section class="bg-paper py-section">
+    <div class="container-edit">
+      <Eyebrow>Le certificazioni dello studio</Eyebrow>
+      <ul class="mt-10 flex flex-wrap gap-x-12 gap-y-6">
+        {
+          certs.map((c) => (
+            <li class="cursor-default font-display text-2xl font-bold text-black transition-colors duration-300 hover:text-ferrari">
+              {c}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="container-edit py-section-lg">
+    <div class="flex flex-col items-start gap-6 border-t-2 border-black pt-12 md:flex-row md:items-center md:justify-between">
+      <h2 class="text-3xl font-semibold tracking-tight text-black">
+        Richiedi un'analisi energetica.
+      </h2>
+      <Button href="/contatti" variant="primary" icon="arrow-right">Contattaci</Button>
+    </div>
+  </section>
+</BaseLayout>

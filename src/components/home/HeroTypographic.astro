@@ -1,0 +1,94 @@
+---
+import { SITE } from "@lib/seo";
+
+const collaborators = ["Pasqualini", "Mirandola", "Griso", "Giavara"];
+// iniziali per gli avatar placeholder (foto da scattare)
+const avatars = collaborators.map((n) => n[0]);
+---
+
+<section
+  class="relative flex min-h-[88vh] flex-col justify-between overflow-hidden bg-white pt-32 pb-12"
+>
+  <div class="container-edit flex-1 flex items-center">
+    <h1
+      id="hero-title"
+      class="text-hero font-black text-black"
+      aria-label="Perbellini"
+    >
+      <span class="hero-word">Perbellini</span>
+    </h1>
+  </div>
+
+  <div
+    class="container-edit flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
+  >
+    <!-- Avatar collaboratori + claim -->
+    <div class="flex items-center gap-4">
+      <div class="flex -space-x-3">
+        {
+          avatars.map((a) => (
+            <span
+              class="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-surface text-xs font-bold text-steel grayscale"
+              title="Collaboratore — foto da scattare"
+            >
+              {a}
+            </span>
+          ))
+        }
+      </div>
+      <p class="text-xs text-steel leading-snug">
+        Studio di architettura<br />Verona, dal 1995
+      </p>
+    </div>
+
+    <!-- Email -->
+    <a
+      href={`mailto:${SITE.email}?subject=Richiesta%20informazioni%20dal%20sito`}
+      class="self-start border-b-2 border-black pb-1 font-display text-base font-medium text-black transition-colors hover:border-ferrari hover:text-ferrari sm:self-auto"
+    >
+      {SITE.email}
+    </a>
+  </div>
+</section>
+
+<script>
+  // Reveal lettera-per-lettera (stagger 30ms, ease-out-expo) via GSAP + fallback
+  const title = document.getElementById("hero-title");
+  const word = title?.querySelector(".hero-word");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (word && !reduce) {
+    const text = word.textContent ?? "";
+    word.textContent = "";
+    const letters: HTMLElement[] = [];
+    for (const ch of text) {
+      const span = document.createElement("span");
+      span.textContent = ch;
+      span.style.display = "inline-block";
+      span.style.transform = "translateY(110%)";
+      span.style.opacity = "0";
+      word.appendChild(span);
+      letters.push(span);
+    }
+    import("gsap").then(({ gsap }) => {
+      gsap.to(letters, {
+        y: 0,
+        opacity: 1,
+        duration: 0.9,
+        ease: "expo.out",
+        stagger: 0.03,
+        delay: 0.15,
+      });
+    });
+  }
+</script>
+
+<style>
+  #hero-title {
+    overflow: hidden;
+  }
+  .hero-word {
+    display: inline-block;
+    overflow: hidden;
+  }
+</style>

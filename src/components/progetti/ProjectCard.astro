@@ -1,0 +1,56 @@
+---
+import Icon from "@components/ui/Icon.astro";
+
+interface Props {
+  href: string;
+  title: string;
+  cover: string;
+  categoria: string;
+  ubicazione?: string;
+  year: number;
+  offset?: boolean; // zig-zag editoriale (card pari spostate in basso)
+}
+const { href, title, cover, categoria, ubicazione, year, offset = false } = Astro.props;
+
+// Dalla ubicazione completa ("Via Garibaldi 14, Verona (VR)") estrae la sola città ("Verona")
+const luogo = ubicazione
+  ? ubicazione.split(",").pop()!.replace(/\s*\([^)]*\)\s*/g, "").trim()
+  : undefined;
+
+const meta = [categoria, luogo, year].filter(Boolean).join(" / ");
+---
+
+<a
+  href={href}
+  class:list={["group block", offset ? "md:mt-24" : ""]}
+  data-reveal
+>
+  <div class="aspect-[4/3] overflow-hidden bg-surface">
+    <img
+      src={cover}
+      alt={`${title} — ${categoria}, ${ubicazione ?? ""} ${year}`}
+      loading="lazy"
+      decoding="async"
+      width="800"
+      height="600"
+      class="h-full w-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-[1.04]"
+    />
+  </div>
+  <div class="mt-8 flex items-start justify-between gap-4">
+    <div>
+      <h3
+        class="text-3xl font-bold tracking-tight transition-colors group-hover:text-ferrari"
+      >
+        {title}
+      </h3>
+      <p class="mt-2 text-2xs font-bold uppercase tracking-[0.2em] text-steel">
+        {meta}
+      </p>
+    </div>
+    <span
+      class="shrink-0 border border-mist p-3 text-black transition-all duration-300 group-hover:border-transparent group-hover:bg-ferrari group-hover:text-white"
+    >
+      <Icon name="arrow-up-right" size={22} />
+    </span>
+  </div>
+</a>
