@@ -31,7 +31,7 @@ gallery:
   - "/images/progetti/garibaldi-14-palazzo-buri-fumanelli/24.webp"
   - "/images/progetti/garibaldi-14-palazzo-buri-fumanelli/25.webp"
 legacyHero: "https://alessandroperbellini.it/wp-content/uploads/2020/04/3-1-960x500.jpg"
-featured: true
+featured: false
 order: 1
 ubicazione: "Via Garibaldi 14, Verona (VR)"
 committente: "Privato"

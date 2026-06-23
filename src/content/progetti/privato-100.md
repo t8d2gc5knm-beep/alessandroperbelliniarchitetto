@@ -14,6 +14,8 @@ gallery:
   - "/images/progetti/privato-100/07.webp"
   - "/images/progetti/privato-100/08.webp"
 legacyHero: "https://alessandroperbellini.it/wp-content/uploads/2021/01/FACCIATA-FRONTALE-B-1-960x500.jpg"
+featured: true
+order: 1
 ubicazione: "Via Zenati, Buttapietra (VR)"
 committente: "Privato"
 superficie: "250 mq"

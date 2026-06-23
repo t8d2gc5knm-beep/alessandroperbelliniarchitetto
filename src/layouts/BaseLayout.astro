@@ -2,7 +2,6 @@
 import "@styles/global.css";
 import Header from "@components/layout/Header.astro";
 import Footer from "@components/layout/Footer.astro";
-import FloatingNav from "@components/layout/FloatingNav.astro";
 import SchemaOrg from "@components/seo/SchemaOrg.astro";
 import { SITE, buildCanonical, type SeoProps } from "@lib/seo";
 
@@ -67,6 +66,18 @@ const ogImage = new URL(image, SITE.url).toString();
     <meta name="theme-color" content="#ffffff" />
 
     {schema && <SchemaOrg schema={schema} />}
+
+    {
+      /* Intro home: segna lo stato il prima possibile (prima del paint) così
+         gli elementi nascosti dall'intro non lampeggiano. Salta in reduced-motion
+         e una volta già vista nella sessione (es. tornando alla home dal logo). */
+      path === "/" && (
+        <script
+          is:inline
+          set:html={`(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var done=false;try{done=!!sessionStorage.getItem('perb-intro-done')}catch(e){}if(!done)document.documentElement.setAttribute('data-hero-intro','pending')}catch(e){}})()`}
+        />
+      )
+    }
   </head>
 
   <body>
@@ -84,7 +95,6 @@ const ogImage = new URL(image, SITE.url).toString();
     </main>
 
     <Footer />
-    <FloatingNav />
 
     <!-- Smooth scroll (Lenis) — disabilitato in reduced-motion -->
     <script>
@@ -92,6 +102,9 @@ const ogImage = new URL(image, SITE.url).toString();
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduce) {
         const lenis = new Lenis({ lerp: 0.08 });
+        (window as any).lenis = lenis;
+        // Se l'intro home è in corso, parti fermo (la riavvia HeroIntro).
+        if (document.documentElement.dataset.heroIntro === "pending") lenis.stop();
         function raf(time: number) {
           lenis.raf(time);
           requestAnimationFrame(raf);

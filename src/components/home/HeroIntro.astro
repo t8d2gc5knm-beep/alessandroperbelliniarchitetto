@@ -1,0 +1,510 @@
+---
+/* =========================================================================
+   HeroIntro — "Dal disegno tecnico al nome."
+   Hero della home + intro orchestrata in un'unica gsap.timeline().
+   Prima dell'ingresso del wordmark si esegue un breve atto di disegno
+   tecnico (griglia, assi, mire di registro, quota, arco di compasso) che
+   costruisce il telaio in cui "atterra" il nome; poi i segni svaniscono.
+   - prefers-reduced-motion: salta tutto, stato finale immediato, niente SVG.
+   - Parte dopo document.fonts.ready (no FOUT) e img.decode() (fallback 800ms).
+   - Lo stato "pending" è settato il prima possibile da BaseLayout (inline,
+     solo home) così non c'è flash degli elementi nascosti.
+   ========================================================================= */
+import { SITE } from "@lib/seo";
+
+const collaborators = ["Pasqualini", "Mirandola", "Griso", "Giavara"];
+const avatars = collaborators.map((n) => n[0]);
+---
+
+<section
+  id="hero"
+  class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-white pt-32 pb-12"
+>
+  <!-- Sfondo: progetto Megafono -->
+  <div class="hero-bg pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+    <img
+      id="hero-bg-img"
+      src="/images/progetti/megafono/hero.webp"
+      alt=""
+      decoding="async"
+      fetchpriority="high"
+      class="h-full w-full object-cover"
+    />
+    <!-- Velo bianco per leggibilità della tipografia nera -->
+    <div class="absolute inset-0 bg-white/78"></div>
+  </div>
+
+  <!-- Layer di costruzione (popolato in JS, rimosso a fine intro) -->
+  <div id="hero-construct" class="pointer-events-none absolute inset-0 z-[5]" aria-hidden="true">
+    <div id="construct-veil" class="absolute inset-0 bg-white"></div>
+    <svg id="construct-svg" class="absolute inset-0 h-full w-full"></svg>
+  </div>
+
+  <!-- Wordmark -->
+  <div class="container-edit relative z-10 flex-1 flex items-center">
+    <h1 id="hero-title" class="text-hero font-black text-black" aria-label="Perbellini">
+      <span class="hero-word">Perbellini</span>
+    </h1>
+  </div>
+
+  <!-- Riga inferiore: avatar + claim + email -->
+  <div
+    class="container-edit relative z-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
+  >
+    <div class="flex items-center gap-4">
+      <div class="hero-meta-item flex -space-x-3">
+        {
+          avatars.map((a) => (
+            <span
+              class="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-surface text-xs font-bold text-steel grayscale"
+              title="Collaboratore — foto da scattare"
+            >
+              {a}
+            </span>
+          ))
+        }
+      </div>
+      <p class="hero-meta-item text-xs text-steel leading-snug">
+        Studio di architettura<br />Verona, dal 1995
+      </p>
+    </div>
+
+    <a
+      href={`mailto:${SITE.email}?subject=Richiesta%20informazioni%20dal%20sito`}
+      class="hero-meta-item self-start border-b-2 border-black pb-1 font-display text-base font-medium text-black transition-colors hover:border-ferrari hover:text-ferrari sm:self-auto"
+    >
+      {SITE.email}
+    </a>
+  </div>
+
+  <!-- Overlay di preload (entry) -->
+  <div id="hero-preload" class="fixed inset-0 z-[200] bg-black"></div>
+</section>
+
+<style is:global>
+  /* La parola è sempre inline-block; il clip-path lo gestisce l'intro. */
+  .hero-word {
+    display: inline-block;
+    will-change: transform, clip-path;
+  }
+
+  /* ---- Stati iniziali durante l'intro (settati prima del paint) ---- */
+  html[data-hero-intro="pending"] #hero-bg-img {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(6px);
+  }
+  html[data-hero-intro="pending"] .hero-word {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(30px);
+  }
+  html[data-hero-intro="pending"] .hero-meta-item {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  html[data-hero-intro="pending"] #site-header a[aria-label*="home"],
+  html[data-hero-intro="pending"] #site-header nav a,
+  html[data-hero-intro="pending"] #site-header a[href="/contatti"],
+  html[data-hero-intro="pending"] #site-header #menu-toggle {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  html[data-hero-intro="pending"] #construct-veil {
+    opacity: 0;
+  }
+
+  /* Niente intro → niente preload e niente layer di costruzione. */
+  html:not([data-hero-intro="pending"]) #hero-preload {
+    display: none;
+  }
+  html:not([data-hero-intro="pending"]) #hero-construct {
+    display: none;
+  }
+
+  /* Etichetta quota (elemento <text> creato in JS, non scoperto da scoped CSS) */
+  #construct-svg .c-label {
+    font: 400 11px/1 var(--font-display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: #0a0a0a;
+  }
+</style>
+
+<script>
+  // Tipi locali leggeri per non appesantire.
+  const NS = "http://www.w3.org/2000/svg";
+  const PENCIL = "#0a0a0a";
+
+  const root = document.documentElement;
+  const pending = root.dataset.heroIntro === "pending";
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const preload = document.getElementById("hero-preload");
+  const construct = document.getElementById("hero-construct");
+
+  function cleanup() {
+    root.removeAttribute("data-hero-intro");
+    preload?.remove();
+    construct?.remove();
+    document.body.style.overflow = "";
+    (window as any).lenis?.start?.();
+  }
+
+  if (reduce || !pending) {
+    // Nessuna intro: stato finale immediato, layer di costruzione mai mostrato.
+    preload?.remove();
+    construct?.remove();
+  } else {
+    runIntro();
+  }
+
+  function svg(tag: string, attrs: Record<string, string | number> = {}) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+    return e as SVGElement;
+  }
+
+  async function runIntro() {
+    // Segna l'intro come già vista nella sessione: il prossimo arrivo in home
+    // (es. click sul logo) salterà l'animazione e mostrerà subito lo stato finale.
+    try {
+      sessionStorage.setItem("perb-intro-done", "1");
+    } catch {}
+    let gsap: any;
+    try {
+      ({ gsap } = await import("gsap"));
+    } catch {
+      cleanup();
+      return;
+    }
+
+    // Riferimenti chrome (header)
+    const header = document.getElementById("site-header");
+    const logo = header?.querySelector('a[aria-label*="home"]');
+    const navLinks = Array.from(
+      header?.querySelectorAll('nav[aria-label="Navigazione principale"] a') ?? []
+    );
+    const contatta = header?.querySelector('a[href="/contatti"]');
+    const burger = header?.querySelector("#menu-toggle");
+    const chrome = [logo, ...navLinks, contatta, burger].filter(Boolean) as Element[];
+
+    let done = false;
+    function finalizeShow() {
+      if (done) return;
+      done = true;
+      clearTimeout(watchdog);
+      // Prima togli attributo/classi di gating, poi pulisci gli inline GSAP:
+      // così gli elementi tornano allo stato naturale senza passare da opacity 0.
+      cleanup();
+      try {
+        gsap.set(
+          [...chrome, ".hero-meta-item", ".hero-word", "#hero-bg-img"],
+          { clearProps: "all" }
+        );
+      } catch {}
+    }
+
+    const watchdog = window.setTimeout(finalizeShow, 4500);
+
+    try {
+      // Blocca lo scroll durante l'intro
+      window.scrollTo(0, 0);
+      document.body.style.overflow = "hidden";
+      (window as any).lenis?.stop?.();
+
+      // Attendi i font (no FOUT su "Perbellini")
+      try {
+        await (document as any).fonts?.ready;
+      } catch {}
+
+      // ---- Misura il bounding box del wordmark (responsive) ----
+      const section = document.getElementById("hero")!;
+      const word = section.querySelector(".hero-word") as HTMLElement;
+      // Misura alla posizione naturale (annulla il translateY iniziale)
+      word.style.transform = "none";
+      const sRect = section.getBoundingClientRect();
+      const wRect = word.getBoundingClientRect();
+      word.style.transform = "";
+      const W = sRect.width;
+      const H = sRect.height;
+      const wm = {
+        x: wRect.left - sRect.left,
+        y: wRect.top - sRect.top,
+        w: wRect.width,
+        h: wRect.height,
+      };
+      const I = { x: wm.x + wm.w / 2, y: wm.y + wm.h / 2 }; // intersezione assi
+
+      // ---- Pre-decode immagine di sfondo (fallback 800ms) ----
+      const bg = document.getElementById("hero-bg-img") as HTMLImageElement | null;
+      await Promise.race([
+        bg?.decode?.().catch(() => {}) ?? Promise.resolve(),
+        new Promise((r) => setTimeout(r, 800)),
+      ]);
+
+      // ===================================================================
+      // COSTRUZIONE DEL LAYER SVG
+      // ===================================================================
+      const root4 = document.getElementById("construct-svg") as unknown as SVGSVGElement;
+      root4.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      root4.setAttribute("preserveAspectRatio", "none");
+
+      // (a) Griglia 40×40 — fade-in globale, opacity finale 0.06
+      const defs = svg("defs");
+      const pat = svg("pattern", {
+        id: "pgrid",
+        width: 40,
+        height: 40,
+        patternUnits: "userSpaceOnUse",
+      });
+      pat.appendChild(
+        svg("path", {
+          d: "M40 0 H0 V40",
+          fill: "none",
+          stroke: PENCIL,
+          "stroke-width": 0.5,
+          "vector-effect": "non-scaling-stroke",
+        })
+      );
+      defs.appendChild(pat);
+      root4.appendChild(defs);
+      const gGrid = svg("g", { id: "c-grid", opacity: 0 });
+      gGrid.appendChild(svg("rect", { x: 0, y: 0, width: W, height: H, fill: "url(#pgrid)" }));
+      root4.appendChild(gGrid);
+
+      // (b) Assi di centraggio — draw dal centro verso l'esterno (anim. endpoint)
+      const gAxes = svg("g", { id: "c-axes" });
+      const mkAxis = () =>
+        svg("line", {
+          x1: I.x,
+          y1: I.y,
+          x2: I.x,
+          y2: I.y,
+          stroke: PENCIL,
+          "stroke-width": 1,
+          "stroke-dasharray": "4 4",
+          "vector-effect": "non-scaling-stroke",
+          opacity: 0.18,
+        });
+      const axL = mkAxis();
+      const axR = mkAxis();
+      const axT = mkAxis();
+      const axB = mkAxis();
+      gAxes.append(axL, axR, axT, axB);
+      root4.appendChild(gAxes);
+
+      // (c) Mire di registro ai 4 angoli del bounding box
+      const corners = [
+        [wm.x, wm.y],
+        [wm.x + wm.w, wm.y],
+        [wm.x, wm.y + wm.h],
+        [wm.x + wm.w, wm.y + wm.h],
+      ];
+      const gCross = svg("g", { id: "c-cross" });
+      const crossEls = corners.map(([x, y]) => {
+        const g = svg("g", { opacity: 0 });
+        g.appendChild(
+          svg("line", {
+            x1: x - 10,
+            y1: y,
+            x2: x + 10,
+            y2: y,
+            stroke: PENCIL,
+            "stroke-width": 1,
+            "vector-effect": "non-scaling-stroke",
+          })
+        );
+        g.appendChild(
+          svg("line", {
+            x1: x,
+            y1: y - 10,
+            x2: x,
+            y2: y + 10,
+            stroke: PENCIL,
+            "stroke-width": 1,
+            "vector-effect": "non-scaling-stroke",
+          })
+        );
+        g.appendChild(
+          svg("circle", {
+            cx: x,
+            cy: y,
+            r: 6,
+            fill: "none",
+            stroke: PENCIL,
+            "stroke-width": 1,
+            "vector-effect": "non-scaling-stroke",
+          })
+        );
+        gCross.appendChild(g);
+        return g;
+      });
+      root4.appendChild(gCross);
+
+      // (d) Quota dimensionale sopra il wordmark
+      const dimY = Math.max(20, wm.y - 26);
+      const gDim = svg("g", { id: "c-dim" });
+      const dimLen = wm.w;
+      const dimLine = svg("line", {
+        x1: wm.x,
+        y1: dimY,
+        x2: wm.x + wm.w,
+        y2: dimY,
+        stroke: PENCIL,
+        "stroke-width": 1,
+        "vector-effect": "non-scaling-stroke",
+        opacity: 0.22,
+        "stroke-dasharray": dimLen,
+        "stroke-dashoffset": dimLen,
+      });
+      const tickL = svg("line", {
+        x1: wm.x,
+        y1: dimY - 5,
+        x2: wm.x,
+        y2: dimY + 5,
+        stroke: PENCIL,
+        "stroke-width": 1,
+        "vector-effect": "non-scaling-stroke",
+        opacity: 0,
+      });
+      const tickR = svg("line", {
+        x1: wm.x + wm.w,
+        y1: dimY - 5,
+        x2: wm.x + wm.w,
+        y2: dimY + 5,
+        stroke: PENCIL,
+        "stroke-width": 1,
+        "vector-effect": "non-scaling-stroke",
+        opacity: 0,
+      });
+      const label = svg("text", {
+        x: I.x,
+        y: dimY - 9,
+        "text-anchor": "middle",
+        class: "c-label",
+        opacity: 0,
+      });
+      label.textContent = `${Math.round(wm.w)} mm`;
+      gDim.append(dimLine, tickL, tickR, label);
+      root4.appendChild(gDim);
+
+      // (e) Arco di compasso (quarto di cerchio) in alto a sinistra
+      let arcPath: SVGElement | null = null;
+      let arcDot: SVGElement | null = null;
+      const R = Math.min(180, wm.x - 14, wm.y - 14);
+      if (R >= 40) {
+        const C = { x: wm.x, y: wm.y };
+        const steps = 28;
+        let d = "";
+        for (let i = 0; i <= steps; i++) {
+          // da -90° (su) a -180° (sinistra): quadrante alto-sinistra
+          const a = ((-90 - (90 * i) / steps) * Math.PI) / 180;
+          const px = C.x + R * Math.cos(a);
+          const py = C.y + R * Math.sin(a);
+          d += (i === 0 ? "M" : "L") + px.toFixed(2) + " " + py.toFixed(2) + " ";
+        }
+        const gArc = svg("g", { id: "c-arc" });
+        arcPath = svg("path", {
+          d: d.trim(),
+          fill: "none",
+          stroke: PENCIL,
+          "stroke-width": 1,
+          "vector-effect": "non-scaling-stroke",
+          opacity: 0.22,
+        });
+        arcDot = svg("circle", { cx: C.x - R, cy: C.y, r: 3, fill: PENCIL, opacity: 0 });
+        gArc.append(arcPath, arcDot);
+        root4.appendChild(gArc);
+        const len = (arcPath as any).getTotalLength();
+        arcPath.setAttribute("stroke-dasharray", String(len));
+        arcPath.setAttribute("stroke-dashoffset", String(len));
+      }
+
+      // ===================================================================
+      // STATI INIZIALI (GSAP "possiede" gli elementi animati)
+      // ===================================================================
+      gsap.set("#hero-bg-img", { opacity: 0, scale: 1.08, filter: "blur(6px)" });
+      gsap.set(".hero-word", { clipPath: "inset(0 0 100% 0)", y: 30 });
+      gsap.set(".hero-meta-item", { opacity: 0, y: 16 });
+      gsap.set(chrome, { opacity: 0, y: -6 });
+      gsap.set("#construct-veil", { opacity: 0 });
+
+      // ===================================================================
+      // TIMELINE UNICA (~2.8s)
+      // ===================================================================
+      const tl = gsap.timeline({ onComplete: finalizeShow });
+
+      // 0.2–0.5  Preload out + sfondo (scale/blur/opacity)
+      tl.to("#hero-preload", { opacity: 0, duration: 0.3, ease: "power2.out" }, 0.2);
+      tl.set("#hero-preload", { display: "none" }, 0.5);
+      tl.to(
+        "#hero-bg-img",
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "power3.out" },
+        0.2
+      );
+
+      // 0.4–0.7  Chrome
+      if (logo) tl.to(logo, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.4);
+      if (navLinks.length)
+        tl.to(navLinks, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: "power2.out" }, 0.45);
+      tl.to(
+        [contatta, burger].filter(Boolean) as Element[],
+        { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
+        0.55
+      );
+
+      // 0.6–0.8  Griglia + velo costruzione
+      tl.to("#c-grid", { opacity: 0.06, duration: 0.2, ease: "power1.out" }, 0.6);
+      tl.to("#construct-veil", { opacity: 0.15, duration: 0.3, ease: "power1.out" }, 0.6);
+
+      // 0.7–1.0  Assi: draw dal centro verso l'esterno
+      tl.to(axL, { attr: { x2: 0 }, duration: 0.3, ease: "power2.out" }, 0.7);
+      tl.to(axR, { attr: { x2: W }, duration: 0.3, ease: "power2.out" }, 0.7);
+      tl.to(axT, { attr: { y2: 0 }, duration: 0.3, ease: "power2.out" }, 0.7);
+      tl.to(axB, { attr: { y2: H }, duration: 0.3, ease: "power2.out" }, 0.7);
+
+      // 0.9–1.1  Mire di registro (stagger, fade + scale 0.6→1)
+      crossEls.forEach((g, i) => {
+        tl.fromTo(
+          g,
+          { scale: 0.6, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 0.22,
+            svgOrigin: `${corners[i][0]} ${corners[i][1]}`,
+            duration: 0.25,
+            ease: "power2.out",
+          },
+          0.9 + i * 0.05
+        );
+      });
+
+      // 1.0–1.5  Quota: draw + tick + label
+      tl.to(dimLine, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, 1.0);
+      tl.to([tickL, tickR], { opacity: 0.22, duration: 0.2, ease: "power1.out" }, 1.0);
+      tl.to(label, { opacity: 0.55, duration: 0.3, ease: "power1.out" }, 1.45);
+
+      // 1.1–1.7  Arco di compasso
+      if (arcPath) {
+        tl.to(arcPath, { strokeDashoffset: 0, duration: 0.6, ease: "power1.inOut" }, 1.1);
+        tl.to(arcDot, { opacity: 0.4, duration: 0.15, ease: "power1.out" }, 1.7);
+      }
+
+      // 1.5–2.2  Wordmark reveal — atterra nel telaio
+      tl.to(".hero-word", { clipPath: "inset(0 0 0% 0)", y: 0, duration: 0.7, ease: "expo.out" }, 1.5);
+
+      // 2.0–2.4  Costruzioni out (griglia per ultima, +0.1s)
+      const outGroups = ["#c-axes", "#c-cross", "#c-dim", "#c-arc"].filter((s) =>
+        root4.querySelector(s)
+      );
+      tl.to(outGroups, { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 2.0);
+      tl.to("#construct-veil", { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 2.0);
+      tl.to("#c-grid", { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 2.1);
+
+      // 2.2–2.4  Riga inferiore
+      tl.to(".hero-meta-item", { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" }, 2.2);
+    } catch {
+      finalizeShow();
+    }
+  }
+</script>

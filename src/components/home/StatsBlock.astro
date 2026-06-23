@@ -6,34 +6,63 @@ const stats = [
 ];
 ---
 
-<section class="border-y border-mist bg-white">
-  <div
-    class="container-edit grid grid-cols-1 divide-y divide-mist sm:grid-cols-3 sm:divide-x sm:divide-y-0"
-    data-reveal
-  >
+<section id="stats" class="bg-paper py-section">
+  <div class="container-edit grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
     {
-      stats.map((s) => (
-        <div class="flex flex-col items-start gap-2 py-12 sm:items-center sm:py-16">
-          <span
-            class="text-5xl font-bold tracking-tight text-black tnum"
-            data-count={s.value}
-            data-suffix={s.suffix}
-          >
-            0{s.suffix}
-          </span>
-          <span class="text-2xs font-bold uppercase tracking-[0.2em] text-steel">
-            {s.label}
-          </span>
+      stats.map((s, i) => (
+        <div class="stat-card" style={`--d:${i * 120}ms`}>
+          <div class="stat-inner group relative flex flex-col items-center gap-3 rounded-2xl border border-mist bg-white px-8 py-14 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1.5 hover:border-fog hover:shadow-[0_16px_44px_rgba(0,0,0,0.10)]">
+            <span
+              class="text-6xl font-bold tracking-tight text-black tnum"
+              data-count={s.value}
+              data-suffix={s.suffix}
+            >
+              0{s.suffix}
+            </span>
+            <span class="h-0.5 w-8 origin-center scale-x-0 rounded-full bg-ferrari transition-transform duration-300 group-hover:scale-x-100" />
+            <span class="text-2xs font-bold uppercase tracking-[0.2em] text-steel">
+              {s.label}
+            </span>
+          </div>
         </div>
       ))
     }
   </div>
 </section>
 
+<style>
+  /* Entrata card: fade + slide-up con stagger (delay per-card via --d) */
+  .stat-card {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.7s var(--ease-expo) var(--d, 0ms),
+      transform 0.7s var(--ease-expo) var(--d, 0ms);
+  }
+  .stat-card.in-view {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stat-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
 <script>
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const nums = document.querySelectorAll<HTMLElement>("[data-count]");
+  const section = document.getElementById("stats");
+  const cards = section
+    ? Array.from(section.querySelectorAll<HTMLElement>(".stat-card"))
+    : [];
+  const nums = section
+    ? Array.from(section.querySelectorAll<HTMLElement>("[data-count]"))
+    : [];
 
+  // Count-up del numero (ease-out-cubic)
   const run = (el: HTMLElement) => {
     const target = Number(el.dataset.count ?? "0");
     const suffix = el.dataset.suffix ?? "";
@@ -45,23 +74,32 @@ const stats = [
     const start = performance.now();
     const tick = (now: number) => {
       const t = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3); // ease-out-cubic
+      const eased = 1 - Math.pow(1 - t, 3);
       el.textContent = `${Math.round(eased * target)}${suffix}`;
       if (t < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   };
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          run(e.target as HTMLElement);
-          io.unobserve(e.target);
-        }
-      });
-    },
-    { threshold: 0.6 }
-  );
-  nums.forEach((n) => io.observe(n));
+  const reveal = () => {
+    cards.forEach((c) => c.classList.add("in-view"));
+    nums.forEach(run);
+  };
+
+  if (section) {
+    if (reduce) {
+      reveal();
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            reveal();
+            io.disconnect();
+          }
+        },
+        { threshold: 0.3 }
+      );
+      io.observe(section);
+    }
+  }
 </script>

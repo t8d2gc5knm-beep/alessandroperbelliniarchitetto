@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import HeroTypographic from "@components/home/HeroTypographic.astro";
+import HeroIntro from "@components/home/HeroIntro.astro";
 import ManifestoBlock from "@components/home/ManifestoBlock.astro";
 import StatsBlock from "@components/home/StatsBlock.astro";
 import SelectedWork from "@components/home/SelectedWork.astro";
@@ -15,7 +15,7 @@ const all = await getCollection("progetti");
 const featured = all
   .filter((p) => p.data.featured)
   .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 6)
+  .slice(0, 4)
   .map((p) => ({
     slug: p.id,
     title: p.data.title,
@@ -31,7 +31,7 @@ const featured = all
   description="Studio di architettura Passivhaus a Verona dal 1995. Edifici a basso consumo energetico, classe A4, NZEB e riqualificazione 110%. 42 progetti realizzati."
   schema={organizationJsonLd()}
 >
-  <HeroTypographic />
+  <HeroIntro />
   <ManifestoBlock />
   <StatsBlock />
   <SelectedWork projects={featured} total={all.length} />

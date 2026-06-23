@@ -27,13 +27,13 @@
   --color-mist: #e5e5e5;
   --color-ghost: #f0f0f0;
 
-  /* Accent — ROSSO FERRARI (<5% della superficie) */
-  --color-ferrari: #ff2800;
-  --color-ferrari-hot: #e62000;
-  --color-ferrari-tint: #ffede8;
+  /* Accent — ROSSO (<5% della superficie) */
+  --color-ferrari: #ff0000;
+  --color-ferrari-hot: #e60000;
+  --color-ferrari-tint: #ffe5e5;
 
   /* Sistema — data viz comparativo (pagina Efficienza Energetica) */
-  --color-data-bad: #ff2800;
+  --color-data-bad: #ff0000;
   --color-data-mid: #888888;
   --color-data-good: #000000;
 
